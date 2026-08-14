@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: bugbase-api
+    runtime: node
+    plan: free
+    rootDir: bug tracker/server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        sync: false

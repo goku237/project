@@ -2,8 +2,6 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
-import fs from "fs";
-import path from "path";
 
 import authRoutes from "./routes/auth.routes.js";
 import userRoutes from "./routes/user.routes.js";
@@ -13,9 +11,6 @@ import commentRoutes from "./routes/comment.routes.js";
 import attachmentRoutes from "./routes/attachment.routes.js";
 import auditRoutes from "./routes/audit.routes.js";
 import errorMiddleware from "./middlewares/error.middleware.js";
-
-const uploadsDir = path.resolve("uploads/bugs");
-fs.mkdirSync(uploadsDir, { recursive: true });
 
 const app = express();
 
@@ -29,9 +24,14 @@ const limiter = rateLimit({
 });
 app.use("/api", limiter);
 
+const defaultOrigins = "http://localhost:3000,http://localhost:3001,http://127.0.0.1:3000";
+const allowedOrigins = (process.env.CORS_ORIGIN || defaultOrigins)
+  .split(",")
+  .map((origin) => origin.trim());
+
 app.use(
   cors({
-    origin: ["http://localhost:3000", "http://localhost:3001", "http://127.0.0.1:3000"],
+    origin: allowedOrigins,
     credentials: true
   })
 );
@@ -44,7 +44,6 @@ app.use("/api/projects", projectRoutes);
 app.use("/api/comments", commentRoutes);
 app.use("/api/attachments", attachmentRoutes);
 app.use("/api/audit-logs", auditRoutes);
-app.use("/uploads", express.static(path.resolve("uploads")));
 
 app.get("/api/health", (req, res) => {
   res.json({ success: true, message: "Bug Tracker API is healthy" });
